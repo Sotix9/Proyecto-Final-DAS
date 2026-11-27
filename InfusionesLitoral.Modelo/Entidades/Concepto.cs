@@ -8,7 +8,7 @@ public enum TipoConcepto
 
 public class Concepto
 {
-    public int Id { get; set; }
+    public int Id { get; set; } // Clave primaria
     public string Descripcion { get; set; } = string.Empty;
     public TipoConcepto Tipo { get; set; }
     public decimal Importe { get; set; }
