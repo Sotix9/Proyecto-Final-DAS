@@ -30,4 +30,10 @@ public partial class FormPrincipal : Form
         using var frm = new FormConceptos();
         frm.ShowDialog(this);
     }
+
+    private void btnLiquidaciones_Click(object sender, EventArgs e)
+    {
+        using var frm = new FormLiquidaciones();
+        frm.ShowDialog(this);
+    }
 }

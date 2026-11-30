@@ -9,6 +9,10 @@ public class InfusionesDbContext : DbContext
     public DbSet<Rol> Roles => Set<Rol>();
     public DbSet<Empleado> Empleados => Set<Empleado>();
     public DbSet<Concepto> Conceptos => Set<Concepto>();
+    public DbSet<Asistencia> Asistencias => Set<Asistencia>();
+    public DbSet<Liquidacion> Liquidaciones => Set<Liquidacion>();
+    public DbSet<LiquidacionDetalle> LiquidacionDetalles => Set<LiquidacionDetalle>();
+    public DbSet<Feriado> Feriados => Set<Feriado>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -65,6 +69,58 @@ public class InfusionesDbContext : DbContext
             e.Property(x => x.Importe).HasPrecision(18, 2);
             e.Property(x => x.Tipo).HasConversion<int>();
             e.HasIndex(x => x.Descripcion).IsUnique();
+        });
+
+        modelBuilder.Entity<Asistencia>(e =>
+        {
+            e.Property(a => a.Fecha).HasColumnType("date");
+            e.HasIndex(a => new { a.EmpleadoId, a.Fecha }).IsUnique();
+
+            e.HasOne(a => a.Empleado)
+                .WithMany()
+                .HasForeignKey(a => a.Empleado)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Liquidacion>(e =>
+        {
+            e.Property(l => l.FechaLiquidacion).HasColumnType("date");
+            e.Property(l => l.SueldoBase).HasPrecision(18, 2);
+            e.Property(l => l.TotalAdicionales).HasPrecision(18, 2);
+            e.Property(l => l.TotalHorasExtras).HasPrecision(18, 2);
+            e.Property(l => l.TotalDeducciones).HasPrecision(18, 2);
+            e.Property(l => l.TotalDescuentosDemora).HasPrecision(18, 2);
+            e.Property(l => l.SueldoNeto).HasPrecision(18, 2);
+
+            e.HasIndex(l => new { l.Empleado, l.Anio, l.Mes }).IsUnique();
+
+            e.HasOne(l => l.Empleado)
+                .WithMany()
+                .HasForeignKey(l => l.EmpleadoId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<LiquidacionDetalle>(e =>
+        {
+            e.Property(d => d.Descripcion).HasMaxLength(120).IsRequired();
+            e.Property(d => d.Importe).HasPrecision(18, 2);
+
+            e.HasOne(d => d.Liquidacion)
+                .WithMany(l => l.Detalles)
+                .HasForeignKey(d => d.LiquidacionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(d => d.Concepto)
+                .WithMany()
+                .HasForeignKey(d => d.ConceptoId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Feriado>(e =>
+        {
+            e.Property(f => f.Fecha).HasColumnType("date");
+            e.Property(f => f.Descripcion).HasMaxLength(100).IsRequired();
+            e.HasIndex(f => f.Fecha).IsUnique();
         });
     }
 }
