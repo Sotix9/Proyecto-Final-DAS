@@ -78,7 +78,7 @@ public class InfusionesDbContext : DbContext
 
             e.HasOne(a => a.Empleado)
                 .WithMany()
-                .HasForeignKey(a => a.Empleado)
+                .HasForeignKey(a => a.EmpleadoId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -92,7 +92,7 @@ public class InfusionesDbContext : DbContext
             e.Property(l => l.TotalDescuentosDemora).HasPrecision(18, 2);
             e.Property(l => l.SueldoNeto).HasPrecision(18, 2);
 
-            e.HasIndex(l => new { l.Empleado, l.Anio, l.Mes }).IsUnique();
+            e.HasIndex(l => new { l.EmpleadoId, l.Anio, l.Mes }).IsUnique();
 
             e.HasOne(l => l.Empleado)
                 .WithMany()
