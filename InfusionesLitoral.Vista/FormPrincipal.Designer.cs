@@ -22,6 +22,8 @@ partial class FormPrincipal
         btnEmpleados = new Button();
         btnConceptos = new Button();
         btnLiquidaciones = new Button();
+        btnImportarEmpleados = new Button();
+        btnImportarAsistencias = new Button();
         SuspendLayout();
         // 
         // btnAreas
@@ -70,11 +72,33 @@ partial class FormPrincipal
         btnLiquidaciones.UseVisualStyleBackColor = true;
         btnLiquidaciones.Click += btnLiquidaciones_Click;
         // 
+        // btnImportarEmpleados
+        // 
+        btnImportarEmpleados.Location = new Point(60, 310);
+        btnImportarEmpleados.Name = "btnImportarEmpleados";
+        btnImportarEmpleados.Size = new Size(240, 36);
+        btnImportarEmpleados.TabIndex = 5;
+        btnImportarEmpleados.Text = "Importar empleados";
+        btnImportarEmpleados.UseVisualStyleBackColor = true;
+        btnImportarEmpleados.Click += btnImportarEmpleados_Click;
+        // 
+        // btnImportarAsistencias
+        // 
+        btnImportarAsistencias.Location = new Point(60, 361);
+        btnImportarAsistencias.Name = "btnImportarAsistencias";
+        btnImportarAsistencias.Size = new Size(240, 36);
+        btnImportarAsistencias.TabIndex = 6;
+        btnImportarAsistencias.Text = "Importar asistencias";
+        btnImportarAsistencias.UseVisualStyleBackColor = true;
+        btnImportarAsistencias.Click += btnImportarAsistencias_Click;
+        // 
         // FormPrincipal
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(360, 322);
+        ClientSize = new Size(369, 421);
+        Controls.Add(btnImportarAsistencias);
+        Controls.Add(btnImportarEmpleados);
         Controls.Add(btnLiquidaciones);
         Controls.Add(btnAreas);
         Controls.Add(btnRoles);
@@ -88,4 +112,6 @@ partial class FormPrincipal
         ResumeLayout(false);
     }
     private Button btnLiquidaciones;
+    private Button btnImportarEmpleados;
+    private Button btnImportarAsistencias;
 }

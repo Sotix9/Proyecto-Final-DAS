@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using InfusionesLitoral.Modelo.Datos;
 using InfusionesLitoral.Modelo.Entidades;
@@ -22,30 +20,70 @@ namespace InfusionesLitoral.Controladora
 
         public void Eliminar(int id) => _datos.Eliminar(id);
 
-        public Liquidacion CalcularYGuardar(
-            int empleadoId,
-            int anio,
-            int mes,
-            IEnumerable<int> conceptosIdsSeleccionados)
+        private static void ValidarPeriodo(int anio, int mes)
         {
             if (anio < 2000 || anio > 2100)
                 throw new InvalidOperationException("El año ingresado no es válido.");
 
             if (mes is < 1 or > 12)
                 throw new InvalidOperationException("El mes debe estar entre 1 y 12.");
+        }
 
-            // Ojo: asegurarse de que EmpleadoDatos.ObtenerPorId incluya Rol (o buscar en Listar)
+        public Liquidacion CalcularYGuardar(
+            int empleadoId,
+            int anio,
+            int mes,
+            IEnumerable<int> conceptosIdsSeleccionados)
+        {
+            ValidarPeriodo(anio, mes);
+
             var empleado = _empleados.Listar().FirstOrDefault(e => e.Id == empleadoId && e.Activo)
                 ?? throw new InvalidOperationException("El empleado no existe o está inactivo.");
 
             if (_datos.ExistePeriodo(empleadoId, anio, mes))
                 throw new InvalidOperationException("Ya existe una liquidación para ese empleado y período.");
 
+            var liquidacion = Armar(empleado, anio, mes, conceptosIdsSeleccionados);
+            _datos.Agregar(liquidacion);
+            return liquidacion;
+        }
+
+        public (int Liquidadas, List<string> Omitidas) LiquidarPeriodo(
+            int anio, int mes, IEnumerable<int> conceptosIds)
+        {
+            ValidarPeriodo(anio, mes);
+
+            var ids = conceptosIds.ToList();
+            var nuevas = new List<Liquidacion>();
+            var omitidas = new List<string>();
+
+            foreach (var emp in _empleados.Listar().Where(e => e.Activo))
+            {
+                if (_datos.ExistePeriodo(emp.Id, anio, mes))
+                {
+                    omitidas.Add($"{emp.Legajo} - {emp.Apellido}: ya liquidado en {mes:00}/{anio}.");
+                    continue;
+                }
+                nuevas.Add(Armar(emp, anio, mes, ids));
+            }
+
+            if (nuevas.Count > 0)
+                _datos.AgregarVarias(nuevas);
+
+            return (nuevas.Count, omitidas);
+        }
+
+        private Liquidacion Armar(
+            Empleado empleado,
+            int anio,
+            int mes,
+            IEnumerable<int> conceptosIdsSeleccionados)
+        {
             decimal sueldoBase = empleado.SueldoBase;
             decimal remuneracionDiaria = sueldoBase / 30m;
             decimal valorHoraNormal = sueldoBase / 200m;
 
-            var asistencias = _datos.ObtenerAsistenciasPeriodo(empleadoId, anio, mes);
+            var asistencias = _datos.ObtenerAsistenciasPeriodo(empleado.Id, anio, mes);
             var feriados = _datos.ObtenerFeriadosPeriodo(anio, mes);
 
             int diasDemora = 0;
@@ -161,7 +199,6 @@ namespace InfusionesLitoral.Controladora
             liquidacion.TotalDeducciones = totalDeducciones;
             liquidacion.SueldoNeto = sueldoBase + totalAdicionales + totalHorasExtras - totalDeducciones - totalDescuentosDemora;
 
-            _datos.Agregar(liquidacion);
             return liquidacion;
         }
     }

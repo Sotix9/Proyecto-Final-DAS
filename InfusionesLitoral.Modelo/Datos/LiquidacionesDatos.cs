@@ -88,6 +88,15 @@ namespace InfusionesLitoral.Modelo.Datos
             db.SaveChanges();
         }
 
+        public void AgregarVarias(List<Liquidacion> liquidaciones)
+        {
+            using var db = new InfusionesDbContext();
+            using var tx = db.Database.BeginTransaction();
+            db.Liquidaciones.AddRange(liquidaciones);
+            db.SaveChanges();
+            tx.Commit();
+        }
+
         public void Eliminar(int id)
         {
             using var db = new InfusionesDbContext();

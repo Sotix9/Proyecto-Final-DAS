@@ -41,6 +41,7 @@
             clbConceptos = new CheckedListBox();
             numMes = new NumericUpDown();
             numAnio = new NumericUpDown();
+            btnLiquidarTodos = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvDetalles).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvLiquidaciones).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numMes).BeginInit();
@@ -71,7 +72,7 @@
             // 
             // btnLiquidar
             // 
-            btnLiquidar.Location = new Point(116, 620);
+            btnLiquidar.Location = new Point(116, 639);
             btnLiquidar.Name = "btnLiquidar";
             btnLiquidar.Size = new Size(137, 35);
             btnLiquidar.TabIndex = 2;
@@ -179,11 +180,22 @@
             numAnio.TabIndex = 12;
             numAnio.Value = new decimal(new int[] { 2000, 0, 0, 0 });
             // 
+            // btnLiquidarTodos
+            // 
+            btnLiquidarTodos.Location = new Point(116, 592);
+            btnLiquidarTodos.Name = "btnLiquidarTodos";
+            btnLiquidarTodos.Size = new Size(137, 35);
+            btnLiquidarTodos.TabIndex = 13;
+            btnLiquidarTodos.Text = "Liquidar todos";
+            btnLiquidarTodos.UseVisualStyleBackColor = true;
+            btnLiquidarTodos.Click += btnLiquidarTodos_Click;
+            // 
             // FormLiquidaciones
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1153, 705);
+            Controls.Add(btnLiquidarTodos);
             Controls.Add(numAnio);
             Controls.Add(numMes);
             Controls.Add(clbConceptos);
@@ -222,5 +234,6 @@
         private CheckedListBox clbConceptos;
         private NumericUpDown numMes;
         private NumericUpDown numAnio;
+        private Button btnLiquidarTodos;
     }
 }

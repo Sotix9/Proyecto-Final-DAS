@@ -192,5 +192,36 @@ namespace InfusionesLitoral.Vista
                 return $"[{Concepto.Tipo}] {Concepto.Descripcion} ({signo}${Concepto.Importe:N2})";
             }
         }
+
+        private void btnLiquidarTodos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var ids = clbConceptos.CheckedItems
+                    .OfType<ConceptoItem>()
+                    .Select(i => i.Concepto.Id)
+                    .ToList();
+
+                var (liquidadas, omitidas) = _liquidaciones.LiquidarPeriodo(
+                    (int)numAnio.Value, (int)numMes.Value, ids);
+
+                string msg = $"Liquidaciones generadas: {liquidadas}";
+                if (omitidas.Count > 0)
+                    msg += $"\nOmitidas: {omitidas.Count}\n" + string.Join("\n", omitidas);
+
+                MessageBox.Show(msg, "Liquidación del período",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                for (int i = 0; i < clbConceptos.Items.Count; i++)
+                    clbConceptos.SetItemChecked(i, false);
+
+                CargarGrillaLiquidaciones();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error al liquidar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
     }
 }
