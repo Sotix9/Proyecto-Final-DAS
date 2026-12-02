@@ -95,17 +95,16 @@ namespace InfusionesLitoral.Controladora
                 if (asistencia.TieneDemoraComputable)
                     diasDemora++;
 
-                if (asistencia.HorasExtras > 0m)
-                {
-                    bool esFinDeSemanaOFeriado =
-                        asistencia.Fecha.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ||
-                        feriados.Contains(asistencia.Fecha.Date);
+                bool esFinDeSemanaOFeriado =
+                    asistencia.Fecha.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ||
+                    feriados.Contains(asistencia.Fecha.Date);
 
-                    if (esFinDeSemanaOFeriado)
-                        horasExtrasFindeOFeriado += asistencia.HorasExtras;
-                    else
-                        horasExtrasHabiles += asistencia.HorasExtras;
-                }
+                // los sabados, domingos y feriados todas las horas trabajadas son extras al 100%
+                // para los dias habiles son extras las horas posteriores a las 17:00 (al 50%)
+                if (esFinDeSemanaOFeriado)
+                    horasExtrasFindeOFeriado += asistencia.HorasTrabajadas;
+                else
+                    horasExtrasHabiles += asistencia.HorasDespuesDeJornada;
             }
 
             decimal totalDescuentosDemora = Math.Round(diasDemora * (remuneracionDiaria * 0.10m), 2);

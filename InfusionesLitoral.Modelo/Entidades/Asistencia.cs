@@ -20,10 +20,16 @@ namespace InfusionesLitoral.Modelo.Entidades
         public bool TieneDemoraComputable =>
             (HoraEntrada - TimeSpan.FromHours(8)) >= TimeSpan.FromMinutes(15);
 
-        // Horas trabajadas después de las 17:00 hs
-        public decimal HorasExtras =>
+        // Total de horas trabajadas en el día (salida - entrada)
+        public decimal HorasTrabajadas =>
+            HoraSalida > HoraEntrada
+                ? (decimal)(HoraSalida - HoraEntrada).Ticks / TimeSpan.TicksPerHour
+                : 0m;
+
+        // Horas trabajadas después de las 17:00 hs (extras de un día hábil)
+        public decimal HorasDespuesDeJornada =>
             HoraSalida > TimeSpan.FromHours(17)
-                ? Convert.ToDecimal((HoraSalida - TimeSpan.FromHours(17)).TotalHours)
+                ? (decimal)(HoraSalida - TimeSpan.FromHours(17)).Ticks / TimeSpan.TicksPerHour
                 : 0m;
     }
 }
