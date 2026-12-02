@@ -96,15 +96,5 @@ namespace InfusionesLitoral.Modelo.Datos
             db.SaveChanges();
             tx.Commit();
         }
-
-        public void Eliminar(int id)
-        {
-            using var db = new InfusionesDbContext();
-            var liquidacion = db.Liquidaciones.FirstOrDefault(l => l.Id == id)
-                ?? throw new InvalidOperationException("La liquidación no existe.");
-
-            db.Liquidaciones.Remove(liquidacion);
-            db.SaveChanges();
-        }
     }
 }

@@ -18,8 +18,6 @@ namespace InfusionesLitoral.Controladora
 
         public Liquidacion? ObtenerConDetalle(int id) => _datos.ObtenerConDetalle(id);
 
-        public void Eliminar(int id) => _datos.Eliminar(id);
-
         private static void ValidarPeriodo(int anio, int mes)
         {
             if (anio < 2000 || anio > 2100)

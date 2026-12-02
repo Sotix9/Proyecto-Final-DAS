@@ -155,34 +155,6 @@ namespace InfusionesLitoral.Vista
             }
         }
 
-        private void btnEliminar_Click(object? sender, EventArgs e)
-        {
-            if (dgvLiquidaciones.CurrentRow?.Cells["Id"]?.Value is not int liquidacionId)
-            {
-                MessageBox.Show("Seleccione una liquidación.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            var confirmar = MessageBox.Show(
-                "¿Desea eliminar la liquidación seleccionada para volver a probar?",
-                "Confirmar",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirmar != DialogResult.Yes)
-                return;
-
-            try
-            {
-                _liquidaciones.Eliminar(liquidacionId);
-                CargarGrillaLiquidaciones();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
         private sealed class ConceptoItem(Concepto concepto)
         {
             public Concepto Concepto { get; } = concepto;
