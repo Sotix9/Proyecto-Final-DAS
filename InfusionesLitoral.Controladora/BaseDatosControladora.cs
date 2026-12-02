@@ -9,5 +9,6 @@ public static class BaseDatosControladora
     {
         using var db = new InfusionesDbContext();
         db.Database.Migrate();
+        DatosIniciales.Cargar(db);
     }
 }
