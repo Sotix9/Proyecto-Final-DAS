@@ -24,6 +24,7 @@ partial class FormPrincipal
         btnLiquidaciones = new Button();
         btnImportarEmpleados = new Button();
         btnImportarAsistencias = new Button();
+        btnFeriados = new Button();
         SuspendLayout();
         // 
         // btnAreas
@@ -91,13 +92,25 @@ partial class FormPrincipal
         btnImportarAsistencias.Text = "Importar asistencias";
         btnImportarAsistencias.UseVisualStyleBackColor = true;
         btnImportarAsistencias.Click += btnImportarAsistencias_Click;
+
+        // 
+        // btnFeriados
+        // 
+        btnFeriados.Location = new Point(60, 416);
+        btnFeriados.Name = "btnFeriados";
+        btnFeriados.Size = new Size(240, 36);
+        btnFeriados.TabIndex = 7;
+        btnFeriados.Text = "Feriados";
+        btnFeriados.UseVisualStyleBackColor = true;
+        btnFeriados.Click += btnFeriados_Click;
         // 
         // FormPrincipal
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(369, 421);
+        ClientSize = new Size(369, 481);
         Controls.Add(btnImportarAsistencias);
+        Controls.Add(btnFeriados);
         Controls.Add(btnImportarEmpleados);
         Controls.Add(btnLiquidaciones);
         Controls.Add(btnAreas);
@@ -114,4 +127,5 @@ partial class FormPrincipal
     private Button btnLiquidaciones;
     private Button btnImportarEmpleados;
     private Button btnImportarAsistencias;
+    private Button btnFeriados;
 }

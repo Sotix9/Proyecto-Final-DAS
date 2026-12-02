@@ -32,6 +32,11 @@ public partial class FormPrincipal : Form
         frm.ShowDialog(this);
     }
 
+    private void btnFeriados_Click(object? sender, EventArgs e)
+    {
+        using var frm = new FormFeriados();
+        frm.ShowDialog(this);
+    }
     private void btnLiquidaciones_Click(object sender, EventArgs e)
     {
         using var frm = new FormLiquidaciones();
