@@ -8,6 +8,7 @@ public class AreaDatos
     public List<Area> Listar(string? filtro = null)
     {
         using var db = new InfusionesDbContext();
+        // AsNoTracking evita seguimiento de cambios en entidades de solo lectura
         var query = db.Areas.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filtro))
@@ -61,6 +62,7 @@ public class AreaDatos
         var area = db.Areas.FirstOrDefault(a => a.Id == id)
             ?? throw new InvalidOperationException("El área no existe.");
 
+        // Segunda defensa exacta a TieneRoles() en caso de llamada directa a Eliminar(), manteniendo seguridad e integridad de los datos
         if (db.Roles.Any(r => r.AreaId == id))
             throw new InvalidOperationException("No se puede eliminar: el área tiene roles asociados.");
 

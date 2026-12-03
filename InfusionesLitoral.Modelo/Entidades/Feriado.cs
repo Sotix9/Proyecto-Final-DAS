@@ -8,7 +8,7 @@ namespace InfusionesLitoral.Modelo.Entidades
 {
     public class Feriado
     {
-        public int Id { get; set; }
+        public int Id { get; set; } // Clave primaria
         public DateTime Fecha { get; set; }
         public string Descripcion { get; set; } = string.Empty;
     }

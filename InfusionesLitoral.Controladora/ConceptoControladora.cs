@@ -18,6 +18,7 @@ public class ConceptoControladora
         if (_datos.ExisteDescripcion(descripcion.Trim()))
             throw new InvalidOperationException("Ya existe un concepto con esa descripción.");
 
+        // Los conceptos nuevos se crean activos por defecto para que estén disponibles en liquidaciones
         _datos.Agregar(new Concepto
         {
             Descripcion = descripcion.Trim(),
@@ -44,6 +45,7 @@ public class ConceptoControladora
         });
     }
 
+    // Baja lógica para conservar el historial en liquidaciones ya generadas
     public void DarDeBaja(int id) => _datos.BajaLogica(id);
 
     private static void Validar(string descripcion, decimal importe)

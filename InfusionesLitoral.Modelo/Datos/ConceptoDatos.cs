@@ -16,6 +16,7 @@ public class ConceptoDatos
             query = query.Where(c => c.Descripcion.Contains(f));
         }
 
+        // Agrupa visualmente por tipo (Adicional / Deducción) y ordena alfabéticamente dentro de cada uno
         return query.OrderBy(c => c.Tipo).ThenBy(c => c.Descripcion).ToList();
     }
 
@@ -28,6 +29,7 @@ public class ConceptoDatos
     public bool ExisteDescripcion(string descripcion, int? excluirId = null)
     {
         using var db = new InfusionesDbContext();
+        // Al editar un concepto, excluirId permite conservar su propia descripción sin falso duplicado
         return db.Conceptos.Any(c =>
             c.Descripcion == descripcion && (!excluirId.HasValue || c.Id != excluirId.Value));
     }
@@ -58,6 +60,7 @@ public class ConceptoDatos
         var concepto = db.Conceptos.FirstOrDefault(c => c.Id == id)
             ?? throw new InvalidOperationException("El concepto no existe.");
 
+        // Desactiva el registro en vez de borrarlo para no romper referencias en liquidaciones históricas
         concepto.Activo = false;
         db.SaveChanges();
     }

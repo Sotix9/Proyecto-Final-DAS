@@ -13,6 +13,7 @@ namespace InfusionesLitoral.Modelo.Datos
         public List<Liquidacion> Listar(int? anio = null, int? mes = null, string? filtroEmpleado = null)
         {
             using var db = new InfusionesDbContext();
+            // Incluye Empleado y Rol para mostrar datos del trabajador sin consultas adicionales
             IQueryable<Liquidacion> query = db.Liquidaciones
                 .AsNoTracking()
                 .Include(l => l.Empleado)
@@ -34,6 +35,7 @@ namespace InfusionesLitoral.Modelo.Datos
                         l.Empleado.Legajo.ToString().Contains(f)));
             }
 
+            // Muestra primero los períodos más recientes y ordena por legajo dentro de cada período
             return query
                 .OrderByDescending(l => l.Anio)
                 .ThenByDescending(l => l.Mes)
@@ -44,6 +46,7 @@ namespace InfusionesLitoral.Modelo.Datos
         public Liquidacion? ObtenerConDetalle(int id)
         {
             using var db = new InfusionesDbContext();
+            // Carga jerarquía completa (Empleado -> Rol -> Area) y líneas de Detalles para el recibo/vista
             return db.Liquidaciones
                 .AsNoTracking()
                 .Include(l => l.Empleado)
@@ -74,6 +77,7 @@ namespace InfusionesLitoral.Modelo.Datos
         public HashSet<DateTime> ObtenerFeriadosPeriodo(int anio, int mes)
         {
             using var db = new InfusionesDbContext();
+            // Proyecta fechas normalizadas a .Date en un HashSet para consultar feriados en O(1) al calcular extras
             return db.Feriados
                 .AsNoTracking()
                 .Where(f => f.Fecha.Year == anio && f.Fecha.Month == mes)
@@ -84,6 +88,7 @@ namespace InfusionesLitoral.Modelo.Datos
         public void Agregar(Liquidacion liquidacion)
         {
             using var db = new InfusionesDbContext();
+            // EF inserta la liquidación y sus Detalles en cascada al guardar
             db.Liquidaciones.Add(liquidacion);
             db.SaveChanges();
         }

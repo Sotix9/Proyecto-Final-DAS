@@ -19,6 +19,7 @@ public class FeriadoDatos
     public bool ExisteFecha(DateTime fecha)
     {
         using var db = new InfusionesDbContext();
+        // Normaliza a medianoche para comparar el día calendario sin importar la hora de entrada
         var dia = fecha.Date;
         return db.Feriados.Any(f => f.Fecha == dia);
     }

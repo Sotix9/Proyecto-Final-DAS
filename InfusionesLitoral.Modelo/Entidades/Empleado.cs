@@ -11,7 +11,7 @@ public class Empleado
     public int RolId { get; set; } // Clave foranea
     public bool Activo { get; set; } = true;
 
-    // Propiedad de navegación de 'Rol'
+    // Propiedad de navegación hacia Rol (null! porque EF la completa al cargar o guardar)
     public Rol Rol { get; set; } = null!;
 
     // Propiedades calculadas de solo lectura (get sin set)

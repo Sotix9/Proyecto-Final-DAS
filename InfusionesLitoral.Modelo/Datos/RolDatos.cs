@@ -8,6 +8,7 @@ public class RolDatos
     public List<Rol> Listar(string? filtro = null, int? areaId = null)
     {
         using var db = new InfusionesDbContext();
+        // Incluye Area para filtrar/ordenar por nombre de área y exponer AreaNombre en la entidad
         IQueryable<Rol> query = db.Roles.AsNoTracking().Include(r => r.Area);
 
         if (areaId.HasValue)
@@ -31,6 +32,7 @@ public class RolDatos
     public bool ExisteNombre(string nombre, int areaId, int? excluirId = null)
     {
         using var db = new InfusionesDbContext();
+        // La unicidad del nombre se evalúa dentro del mismo AreaId; excluirId ignora el propio rol al editar
         return db.Roles.Any(r =>
             r.Nombre == nombre && r.AreaId == areaId && (!excluirId.HasValue || r.Id != excluirId.Value));
     }
@@ -66,6 +68,7 @@ public class RolDatos
         var rol = db.Roles.FirstOrDefault(r => r.Id == id)
             ?? throw new InvalidOperationException("El rol no existe.");
 
+        // Segunda defensa exacta a TieneEmpleados() en caso de llamada directa a Eliminar()
         if (db.Empleados.Any(e => e.RolId == id))
             throw new InvalidOperationException("No se puede eliminar: el rol tiene empleados asignados.");
 

@@ -35,9 +35,11 @@ namespace InfusionesLitoral.Controladora
         {
             ValidarPeriodo(anio, mes);
 
+            // Solo se liquidan empleados activos para evitar generar recibos de bajas
             var empleado = _empleados.Listar().FirstOrDefault(e => e.Id == empleadoId && e.Activo)
                 ?? throw new InvalidOperationException("El empleado no existe o está inactivo.");
 
+            // Impide duplicar una liquidación ya emitida para el mismo empleado y período
             if (_datos.ExistePeriodo(empleadoId, anio, mes))
                 throw new InvalidOperationException("Ya existe una liquidación para ese empleado y período.");
 
@@ -46,17 +48,18 @@ namespace InfusionesLitoral.Controladora
             return liquidacion;
         }
 
-        public (int Liquidadas, List<string> Omitidas) LiquidarPeriodo(
-            int anio, int mes, IEnumerable<int> conceptosIds)
+        public (int Liquidadas, List<string> Omitidas) LiquidarPeriodo(int anio, int mes, IEnumerable<int> conceptosIds)
         {
             ValidarPeriodo(anio, mes);
 
+            // Se materializa la lista para evitar enumerarla múltiples veces por cada empleado
             var ids = conceptosIds.ToList();
             var nuevas = new List<Liquidacion>();
             var omitidas = new List<string>();
 
             foreach (var emp in _empleados.Listar().Where(e => e.Activo))
             {
+                // En liquidación masiva se omiten los ya liquidados en el período en vez de abortar todo el lote
                 if (_datos.ExistePeriodo(emp.Id, anio, mes))
                 {
                     omitidas.Add($"{emp.Legajo} - {emp.Apellido}: ya liquidado en {mes:00}/{anio}.");
@@ -78,6 +81,7 @@ namespace InfusionesLitoral.Controladora
             IEnumerable<int> conceptosIdsSeleccionados)
         {
             decimal sueldoBase = empleado.SueldoBase;
+            // Bases convencionales: 30 días mensuales para jornada diaria y 200 horas para valor hora normal
             decimal remuneracionDiaria = sueldoBase / 30m;
             decimal valorHoraNormal = sueldoBase / 200m;
 
@@ -90,6 +94,7 @@ namespace InfusionesLitoral.Controladora
 
             foreach (var asistencia in asistencias)
             {
+                // Contador para días con demora
                 if (asistencia.TieneDemoraComputable)
                     diasDemora++;
 
@@ -97,19 +102,23 @@ namespace InfusionesLitoral.Controladora
                     asistencia.Fecha.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ||
                     feriados.Contains(asistencia.Fecha.Date);
 
-                // los sabados, domingos y feriados todas las horas trabajadas son extras al 100%
-                // para los dias habiles son extras las horas posteriores a las 17:00 (al 50%)
                 if (esFinDeSemanaOFeriado)
+                    // Acumulador de horas extras trabajadas en fines de semana o feriados
                     horasExtrasFindeOFeriado += asistencia.HorasTrabajadas;
                 else
+                    // Acumulador de horas extras hábiles
                     horasExtrasHabiles += asistencia.HorasDespuesDeJornada;
             }
 
+            // Cada día con demora computable descuenta el 10% de una remuneración diaria
             decimal totalDescuentosDemora = Math.Round(diasDemora * (remuneracionDiaria * 0.10m), 2);
+            // A cada hora extra se le añade el 50% del valor de la hora normal
             decimal montoExtras50 = Math.Round(horasExtrasHabiles * (valorHoraNormal * 1.50m), 2);
+            // A cada hora extra en fines de semana o feriados se le añade el 100% del valor de la hora normal
             decimal montoExtras100 = Math.Round(horasExtrasFindeOFeriado * (valorHoraNormal * 2.00m), 2);
             decimal totalHorasExtras = montoExtras50 + montoExtras100;
 
+            // HashSet evita sumar dos veces el mismo concepto si viene repetido en la selección
             var idsElegidos = conceptosIdsSeleccionados.Distinct().ToHashSet();
             var conceptosActivos = _conceptos.Listar()
                 .Where(c => c.Activo && idsElegidos.Contains(c.Id))
@@ -162,6 +171,7 @@ namespace InfusionesLitoral.Controladora
                 }
             }
 
+            // Solo se agregan líneas de detalle cuando el importe resultante es mayor a cero
             if (montoExtras50 > 0m)
             {
                 liquidacion.Detalles.Add(new LiquidacionDetalle
@@ -194,6 +204,7 @@ namespace InfusionesLitoral.Controladora
 
             liquidacion.TotalAdicionales = totalAdicionales;
             liquidacion.TotalDeducciones = totalDeducciones;
+            // Neto final: haberes remunerativos/adicionales/extras menos deducciones y descuentos por demora
             liquidacion.SueldoNeto = sueldoBase + totalAdicionales + totalHorasExtras - totalDeducciones - totalDescuentosDemora;
 
             return liquidacion;

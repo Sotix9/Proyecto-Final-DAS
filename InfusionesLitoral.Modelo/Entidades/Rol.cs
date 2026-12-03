@@ -7,7 +7,7 @@ public class Rol
     public decimal SueldoBase { get; set; }
     public int AreaId { get; set; } // Clave foranea
 
-    // Propiedad de navegación de 'Area'
+    // Propiedad de navegación hacia 'Area'
     public Area Area { get; set; } = null!; 
 
     // Relacion 1 Rol -> N empleados

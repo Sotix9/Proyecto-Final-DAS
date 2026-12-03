@@ -8,12 +8,13 @@ namespace InfusionesLitoral.Modelo.Entidades
 {
     public class Liquidacion
     {
-        public int Id { get; set; }
-        public int EmpleadoId { get; set; }
+        public int Id { get; set; } // Clave primaria
+        public int EmpleadoId { get; set; } // Clave foránea
         public int Anio { get; set; }
         public int Mes { get; set; }
         public DateTime FechaLiquidacion { get; set; }
 
+        // Totales consolidados del período calculados en LiquidacionControladora
         public decimal SueldoBase { get; set; }
         public decimal TotalAdicionales { get; set; }
         public decimal TotalHorasExtras { get; set; }
@@ -22,6 +23,8 @@ namespace InfusionesLitoral.Modelo.Entidades
         public decimal SueldoNeto { get; set; }
 
         public Empleado? Empleado { get; set; }
+        
+        // Líneas que componen el cálculo final de la liquidación
         public List<LiquidacionDetalle> Detalles { get; set; } = new();
     }
 }

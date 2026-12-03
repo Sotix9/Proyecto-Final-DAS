@@ -16,6 +16,7 @@ public class RolControladora
     {
         Validar(nombre, sueldoBase, areaId);
 
+        // El nombre de rol se valida por área para permitir roles homónimos en distintas áreas
         if (_datos.ExisteNombre(nombre.Trim(), areaId))
             throw new InvalidOperationException("Ya existe un rol con ese nombre en el área.");
 
@@ -34,10 +35,12 @@ public class RolControladora
         var actual = _datos.ObtenerPorId(id)
             ?? throw new InvalidOperationException("El rol no existe.");
 
+        // Impide mover el rol a otra área si ya tiene empleados asociados a su jerarquía actual
         if (actual.AreaId != areaId && _datos.TieneEmpleados(id))
             throw new InvalidOperationException(
                 "No se puede cambiar el área: el rol tiene empleados asignados.");
 
+        // Excluye el propio Id para permitir guardar sin disparar duplicado sobre sí mismo
         if (_datos.ExisteNombre(nombre.Trim(), areaId, id))
             throw new InvalidOperationException("Ya existe otro rol con ese nombre en el área.");
 
@@ -52,6 +55,7 @@ public class RolControladora
 
     public void Eliminar(int id)
     {
+        // Evita eliminar un rol que sigue referenciado por empleados existentes
         if (_datos.TieneEmpleados(id))
             throw new InvalidOperationException("El rol tiene empleados asignados.");
 

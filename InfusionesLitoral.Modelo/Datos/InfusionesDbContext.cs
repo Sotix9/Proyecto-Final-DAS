@@ -39,7 +39,9 @@ public class InfusionesDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
             e.Property(x => x.SueldoBase).HasPrecision(18, 2);
+            // Unicidad del rol acotada al área para permitir nombres repetidos en distintas áreas
             e.HasIndex(x => new { x.AreaId, x.Nombre }).IsUnique();
+            // Restrict impide borrar un área si tiene roles asociados
             e.HasOne(x => x.Area)
                 .WithMany(a => a.Roles)
                 .HasForeignKey(x => x.AreaId)
@@ -52,9 +54,11 @@ public class InfusionesDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
             e.Property(x => x.Apellido).HasMaxLength(60).IsRequired();
+            // Almacena solo fecha en SQL Server sin componente de hora
             e.Property(x => x.FechaIngreso).HasColumnType("date");
             e.HasIndex(x => x.Legajo).IsUnique();
             e.HasIndex(x => x.Dni).IsUnique();
+            // Restrict protege el historial evitando borrar un rol con empleados asignados
             e.HasOne(x => x.Rol)
                 .WithMany(r => r.Empleados)
                 .HasForeignKey(x => x.RolId)
@@ -74,6 +78,7 @@ public class InfusionesDbContext : DbContext
         modelBuilder.Entity<Asistencia>(e =>
         {
             e.Property(a => a.Fecha).HasColumnType("date");
+            // Evita más de un registro por empleado en la misma fecha
             e.HasIndex(a => new { a.EmpleadoId, a.Fecha }).IsUnique();
 
             e.HasOne(a => a.Empleado)
@@ -85,6 +90,7 @@ public class InfusionesDbContext : DbContext
         modelBuilder.Entity<Liquidacion>(e =>
         {
             e.Property(l => l.FechaLiquidacion).HasColumnType("date");
+            // Precisión monetaria estándar de 18 dígitos totales y 2 decimales
             e.Property(l => l.SueldoBase).HasPrecision(18, 2);
             e.Property(l => l.TotalAdicionales).HasPrecision(18, 2);
             e.Property(l => l.TotalHorasExtras).HasPrecision(18, 2);
@@ -92,6 +98,7 @@ public class InfusionesDbContext : DbContext
             e.Property(l => l.TotalDescuentosDemora).HasPrecision(18, 2);
             e.Property(l => l.SueldoNeto).HasPrecision(18, 2);
 
+            // Garantiza una sola liquidación por empleado dentro de cada período año/mes
             e.HasIndex(l => new { l.EmpleadoId, l.Anio, l.Mes }).IsUnique();
 
             e.HasOne(l => l.Empleado)
@@ -105,11 +112,13 @@ public class InfusionesDbContext : DbContext
             e.Property(d => d.Descripcion).HasMaxLength(120).IsRequired();
             e.Property(d => d.Importe).HasPrecision(18, 2);
 
+            // Cascade: si se elimina una liquidación, se borran sus renglones de detalle asociados
             e.HasOne(d => d.Liquidacion)
                 .WithMany(l => l.Detalles)
                 .HasForeignKey(d => d.LiquidacionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Restrict: conserva la integridad referencial si el concepto existe como referencia
             e.HasOne(d => d.Concepto)
                 .WithMany()
                 .HasForeignKey(d => d.ConceptoId)

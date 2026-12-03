@@ -18,8 +18,10 @@ namespace InfusionesLitoral.Modelo.Entidades
 
     public class LiquidacionDetalle
     {
-        public int Id { get; set; }
-        public int LiquidacionId { get; set; }
+        public int Id { get; set; } // Clave primaria
+        public int LiquidacionId { get; set; } // Clave foránea
+
+        // Opcional: solo aplica cuando el ítem proviene de un Concepto salarial configurado
         public int? ConceptoId { get; set; }
         public string Descripcion { get; set; } = string.Empty;
         public TipoDetalleLiquidacion Tipo { get; set; }

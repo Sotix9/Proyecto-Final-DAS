@@ -8,8 +8,8 @@ namespace InfusionesLitoral.Modelo.Entidades
 {
     public class Asistencia
     {
-        public int Id { get; set; }
-        public int EmpleadoId { get; set; }
+        public int Id { get; set; } // Clave primaria
+        public int EmpleadoId { get; set; } // Clave Foránea
         public DateTime Fecha { get; set; }
         public TimeSpan HoraEntrada { get; set; }
         public TimeSpan HoraSalida { get; set; }

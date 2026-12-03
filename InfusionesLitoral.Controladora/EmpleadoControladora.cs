@@ -59,6 +59,7 @@ public class EmpleadoControladora
         });
     }
 
+    // Baja lógica para mantener la trazabilidad en asistencias y liquidaciones históricas
     public void DarDeBaja(int id) => _datos.BajaLogica(id);
 
     private void Validar(int legajo, int dni, string nombre, string apellido,
@@ -82,6 +83,7 @@ public class EmpleadoControladora
         if (fechaIngreso.Date > DateTime.Today)
             throw new InvalidOperationException("La fecha de ingreso no puede ser futura.");
 
+        // Asegura consistencia jerárquica entre el área elegida y el rol asignado
         var rol = _roles.ObtenerPorId(rolId)
             ?? throw new InvalidOperationException("Debe seleccionar un rol válido.");
 

@@ -33,6 +33,7 @@ public class AreaControladora
 
     public void Eliminar(int id)
     {
+        // Valida que el área a eliminar no deje roles sueltos sin asociar
         if (_datos.TieneRoles(id))
             throw new InvalidOperationException("El área tiene roles asociados. Elimine primero los roles.");
 

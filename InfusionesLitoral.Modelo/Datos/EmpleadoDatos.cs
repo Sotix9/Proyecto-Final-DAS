@@ -8,6 +8,7 @@ public class EmpleadoDatos
     public List<Empleado> Listar(string? filtro = null)
     {
         using var db = new InfusionesDbContext();
+        // Carga Rol y Area en la misma consulta para el uso de propiedades calculadas (AreaNombre, RolNombre, SueldoBase)
         IQueryable<Empleado> query = db.Empleados
             .AsNoTracking()
             .Include(e => e.Rol)
@@ -75,6 +76,7 @@ public class EmpleadoDatos
         var empleado = db.Empleados.FirstOrDefault(e => e.Id == id)
             ?? throw new InvalidOperationException("El empleado no existe.");
 
+        // Desactiva el empleado para conservar su historial en asistencias y liquidaciones
         empleado.Activo = false;
         db.SaveChanges();
     }
